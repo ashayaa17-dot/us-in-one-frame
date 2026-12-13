@@ -1,18 +1,14 @@
 {
   "name": "us-in-one-frame",
-  "version": "1.0.0",
-  "description": "Real-time photobooth for long-distance couples",
-  "main": "server.js",
+  "private": true,
   "scripts": {
-    "start": "node server.js",
-    "postinstall": "node -e \"const fs=require('fs');const d=fs.existsSync('public')?'public/':'';fs.cpSync('node_modules/@mediapipe/tasks-vision/wasm',d+'wasm',{recursive:true});fs.copyFileSync('node_modules/@mediapipe/tasks-vision/vision_bundle.mjs',d+'vision_bundle.mjs')\""
+    "postinstall": "node -e \"const fs=require('fs');fs.cpSync('node_modules/@mediapipe/tasks-vision/wasm','wasm',{recursive:true});fs.copyFileSync('node_modules/@mediapipe/tasks-vision/vision_bundle.mjs','vision_bundle.mjs')\"",
+    "deploy": "wrangler deploy"
   },
-  "license": "ISC",
   "dependencies": {
-    "@mediapipe/tasks-vision": "^1.4.0",
-    "ws": "^8.23.2"
+    "@mediapipe/tasks-vision": "^1.4.0"
   },
-  "engines": {
-    "node": ">=18"
+  "devDependencies": {
+    "wrangler": "^4"
   }
 }
