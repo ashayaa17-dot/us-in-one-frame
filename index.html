@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff4ef">
+<title>us, in one frame ♡</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<!-- LOBBY -->
+<section id="lobby" class="screen active">
+  <div class="machine">
+    <div class="marquee"><span>♡</span> PHOTO BOOTH <span>♡</span></div>
+    <h1>us, in one frame <em>♡</em></h1>
+    <p class="sub">a photobooth for two people, two cities, one picture.</p>
+    <button id="createBtn" class="btn big pink">open a booth</button>
+    <div class="or"><span>or join your person</span></div>
+    <form id="joinForm" class="join">
+      <input id="codeInput" maxlength="5" placeholder="ROOM CODE" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button class="btn lav" type="submit">join</button>
+    </form>
+    <p id="lobbyErr" class="err" role="alert"></p>
+    <ol class="how">
+      <li>open a booth &amp; send the link</li>
+      <li>both allow the camera</li>
+      <li>pose, count down together, snap ♡</li>
+    </ol>
+  </div>
+</section>
+
+<!-- BOOTH -->
+<section id="booth" class="screen">
+  <header class="topbar">
+    <button id="leaveBtn" class="icon" aria-label="Leave booth">←</button>
+    <div class="room">
+      <span class="label">room</span> <b id="roomCode">—</b>
+      <button id="shareBtn" class="chip-btn">copy invite</button>
+    </div>
+    <button id="micBtn" class="icon" aria-label="Toggle microphone">🎙</button>
+  </header>
+
+  <div class="status" id="status">
+    <span class="dot" data-k="server">server</span>
+    <span class="dot" data-k="camera">camera</span>
+    <span class="dot" data-k="partner">partner</span>
+    <span class="dot" data-k="link">video link</span>
+    <span class="dot" data-k="ai">cutout</span>
+    <span class="ready" id="readyPill">0/2 ready</span>
+  </div>
+
+  <div class="stage-wrap">
+    <div class="stage" id="stage">
+      <canvas id="view" width="540" height="720"></canvas>
+      <div class="overlay waiting" id="waiting"><div class="bubble"><div class="spin">♡</div><p id="waitingText">waiting for your person…</p></div></div>
+      <div class="overlay count" id="count"><span id="countNum">3</span></div>
+      <div class="overlay flash" id="flash"></div>
+      <div class="overlay toast" id="toast"></div>
+      <div class="mini">
+        <video id="localVideo" playsinline muted autoplay></video>
+        <video id="remoteVideo" playsinline autoplay></video>
+      </div>
+    </div>
+  </div>
+
+  <div class="shutter-row">
+    <div class="timer" role="group" aria-label="Countdown">
+      <button data-timer="3" class="seg">3s</button><button data-timer="5" class="seg">5s</button><button data-timer="10" class="seg">10s</button>
+    </div>
+    <button id="shutter" class="shutter" aria-label="Take photo"><span>TAKE<br>PHOTO</span></button>
+    <button id="soundBtn" class="icon soft" aria-label="Shutter sound">🔔</button>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="filters">filters</button>
+    <button class="tab" data-tab="bgs">studio</button>
+    <button class="tab" data-tab="pose">pose</button>
+    <button class="tab" data-tab="light">light</button>
+    <button class="tab" data-tab="strip">photos <i id="shotCount">0</i></button>
+  </nav>
+
+  <div class="panels">
+    <div class="panel active" id="p-filters">
+      <div class="scroller" id="filterList"></div>
+      <label class="slider">intensity <input type="range" id="intensity" min="0" max="100"></label>
+    </div>
+    <div class="panel" id="p-bgs"><div class="scroller" id="bgList"></div></div>
+    <div class="panel" id="p-pose">
+      <div class="modes"><button data-mode="auto" class="mode">✨ auto couple</button><button data-mode="manual" class="mode">✋ manual</button></div>
+      <p class="hint" id="poseHint"></p>
+      <div class="who"><button data-who="A" class="whoBtn">person 1</button><button data-who="B" class="whoBtn">person 2</button></div>
+      <label class="slider">size <input type="range" id="pScale" min="40" max="180"></label>
+      <label class="slider">left ↔ right <input type="range" id="pX" min="-50" max="150"></label>
+      <label class="slider">up ↕ down <input type="range" id="pY" min="40" max="160"></label>
+      <label class="slider">spacing <input type="range" id="spacing" min="-30" max="40"></label>
+      <div class="row"><button id="flipBtn" class="btn sm">⇋ flip</button><button id="frontBtn" class="btn sm">bring to front</button><button id="resetPose" class="btn sm ghost">reset</button></div>
+    </div>
+    <div class="panel" id="p-light">
+      <label class="toggle"><input type="checkbox" id="autoMatch"> <span>✨ auto match lighting &amp; colour</span></label>
+      <div class="who"><button data-who="A" class="whoBtn">person 1</button><button data-who="B" class="whoBtn">person 2</button></div>
+      <div id="adjSliders"></div>
+      <button id="resetAdj" class="btn sm ghost">reset this person</button>
+    </div>
+    <div class="panel" id="p-strip">
+      <div class="seg-row" role="group" aria-label="Strip layout">
+        <button data-layout="1" class="seg">single</button><button data-layout="2" class="seg">2-strip</button><button data-layout="4" class="seg">4-strip</button><button data-layout="6" class="seg">6-strip</button>
+      </div>
+      <div class="shots" id="shots"><p class="hint">your photos together will show up here ♡</p></div>
+      <div class="row"><button id="makeStrip" class="btn pink">make strip</button><button id="clearShots" class="btn sm ghost">clear all</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- RESULT -->
+<div class="modal" id="result" hidden>
+  <div class="card">
+    <img id="resultImg" alt="Your photo together">
+    <div class="row"><button id="retakeBtn" class="btn ghost">retake</button><button id="keepBtn" class="btn lav">keep</button><a id="saveBtn" class="btn pink" download>save ♡</a></div>
+  </div>
+</div>
+<div class="modal" id="stripModal" hidden>
+  <div class="card tall">
+    <img id="stripImg" alt="Photo strip">
+    <div class="row"><button id="closeStrip" class="btn ghost">close</button><a id="saveStrip" class="btn pink" download>save strip ♡</a></div>
+  </div>
+</div>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>
