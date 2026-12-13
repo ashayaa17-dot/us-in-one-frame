@@ -8,3 +8,4 @@ node_modules
 .assetsignore
 server.js
 README.md
+.git

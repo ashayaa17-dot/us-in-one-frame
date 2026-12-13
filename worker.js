@@ -10,7 +10,16 @@ export default {
     if (url.pathname === '/config') {
       const ice = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
       if (env.TURN_URL) ice.push({ urls: env.TURN_URL.split(','), username: env.TURN_USERNAME, credential: env.TURN_CREDENTIAL });
-      return Response.json({ iceServers: ice }, { headers: { 'Cache-Control': 'no-store' } });
+      // Cloudflare Realtime TURN: short-lived credentials so phones on strict mobile networks can still connect
+      if (env.TURN_KEY_ID && env.TURN_KEY_API_TOKEN) {
+        try {
+          const r = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${env.TURN_KEY_ID}/credentials/generate-ice-servers`, {
+            method: 'POST', headers: { Authorization: `Bearer ${env.TURN_KEY_API_TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ ttl: 86400 }) });
+          if (r.ok) { const j = await r.json(); const list = Array.isArray(j.iceServers) ? j.iceServers : [j.iceServers]; ice.push(...list.filter(Boolean)); }
+          else console.log('TURN credential error', r.status, await r.text());
+        } catch (e) { console.log('TURN fetch failed', e); }
+      }
+      return Response.json({ iceServers: ice, turn: ice.length > 1 }, { headers: { 'Cache-Control': 'no-store' } });
     }
     if (url.pathname === '/ws') {
       if (req.headers.get('Upgrade') !== 'websocket') return new Response('expected websocket', { status: 426 });
